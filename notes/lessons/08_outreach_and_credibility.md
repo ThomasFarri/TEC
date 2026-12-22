@@ -1,5 +1,7 @@
 # Lesson 8: Writing to an expert you have never met
 
+> **Corrected 22 December 2026.** Section 4 and the worked example use the subcooling claim, which is withdrawn. The drafts in outreach.md now use the mid-fill pressure peak. See lesson 9.
+
 Technical work gets read when the first message earns it. This lesson covers how to write a short message to a senior engineer, using the draft in notes/outreach.md. Nothing has been sent.
 
 ## 1. What the reader's time costs

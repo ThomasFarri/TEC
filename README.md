@@ -15,13 +15,16 @@ Author: Thomas Farrugia, MEng Aerospace Engineering, University of Bristol.
 The wall energy that must be removed, as a share of the cooling capacity of the propellant load, is about 3 % for LOX and LCH4 but about 24 % for LH2 (1 m³ aluminium receiver, 40 kg wall, cooled from 290 K). That ratio drives everything below it.
 
 For this baseline case, the equilibrium model gives:
-- **LOX:** receiver pre-chill costs about 0.4 % of the load.
-- **LCH4:** about 1.4 %.
-- **LH2:** about 2.7 %, and it climbs steeply with wall mass.
 
-Per kilogram loaded, methane costs roughly three times more than oxygen, because of its low liquid density.
+| Charge-hold-vent loss | Final pressure under limit | Pressure under limit throughout the fill |
+|---|---|---|
+| LOX | 0.4 % of load | 1.8 % |
+| LCH4 | 1.4 % | 1.4 % |
+| LH2 | 2.7 % | 4.6 % |
 
-Thermodynamically, methalox transfer is forgiving. So the hard engineering problem is not the energy budget. It is the non-equilibrium behaviour the energy budget ignores: stratification, heat-transfer rate during fill, and venting liquid in microgravity.
+Judging a fill only by its final pressure is optimistic. From a 290 K wall the first few percent of the liquid boils and the equilibrium pressure passes about 840 kPa (LOX, 10 K subcooled) against a 345 kPa limit, whatever the subcooling. Figure 8, `scripts/run_path_check.py`, lesson 9. Figures 1, 2 and 4 use the final-pressure criterion only.
+
+Thermodynamically, methalox transfer is forgiving. So the hard engineering problem is not the total energy budget. It is the pressure peak early in the fill, and the non-equilibrium behaviour the energy budget ignores: stratification, heat-transfer rate during fill, and venting liquid in microgravity.
 
 ## Validation and v2 (1 Nov)
 

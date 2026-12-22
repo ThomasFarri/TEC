@@ -1,5 +1,7 @@
 # Lesson 1: The energy budget of cryogenic transfer
 
+> **Corrected 22 December 2026.** The small wall-to-load energy ratio shows that the final state is easy to reach. It does not show that the fill can get there without exceeding the pressure limit. See lesson 9.
+
 This lesson covers everything behind the v1 model. If you understand it, you can defend every number in the README.
 
 ## 1. Why cryogenic transfer is hard at all

@@ -1,5 +1,7 @@
 # Lesson 5: Sensitivity studies, or which knobs actually matter
 
+> **Corrected 22 December 2026.** This lesson judges a fill only by its final pressure. The claim that 5 to 10 K of subcooling removes the need for chilldown is wrong, because the pressure passes far above the limit during the fill. The explanation of the 0 to 2 K points in section 5 is also incomplete. See lesson 9.
+
 Lessons 1 to 4 built and checked the model. This lesson uses it. A sensitivity study asks: if I change one input and hold the rest, how much does the answer move? It tells you where to spend design effort and, for the interview, which assumptions you must be able to defend hardest.
 
 ## 1. Why one-at-a-time sweeps, and what they hide

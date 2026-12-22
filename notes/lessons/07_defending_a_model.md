@@ -1,5 +1,7 @@
 # Lesson 7: Defending a model under questioning
 
+> **Corrected 22 December 2026.** The worked example in section 3 defends a claim that turned out to be wrong. Keep the four-part shape, but use the answers in the updated defend_this.md. See lesson 9.
+
 A model survives questioning if you can answer three things about every assumption: what it is, why you made it, and which way it pushes the answer. This lesson teaches how to build that habit and applies it to this project.
 
 ## 1. The assumption ledger

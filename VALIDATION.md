@@ -53,7 +53,7 @@ For comparison, source A reports that its own equilibrium model ran "within 0.03
 - **Wall temperature matters less than expected for LH2 at these wall masses.** Even a 126 K wall (Fill 20) adds only about 80 kPa above inlet saturation, and the model gets that run to 2 %.
 - **The biggest misses are underpredictions with the spray bar and warm inlet liquid** (tank B tests 286, 324, 337 and 339, inlet 20.6 to 21.8 K, errors -16 % to -26 %). The bottom-orifice runs at the same inlet temperatures agree within 10 %. This is the signature of non-equilibrium: with warm inlet liquid there is little subcooling to condense ullage vapour, and the spray bar mixed the ullage less well than the orifice jet in these runs. The equilibrium model cannot see injection hardware, so it underpredicts. This matches the physics in lesson 1: equilibrium is a best case.
 - **The two largest overpredictions** (Fill 19, +18 %; K2091, +20 %) are both top spray in tank A, with the warmest inlet liquid in that set (23.0 and 23.4 K). The likeliest explanation is that the time-averaged inlet temperature overstates the liquid temperature for most of the fill. This is a guess and is not checked.
-- **Failed test 330.** The model says a 95 % fill would end at 114 kPa, well inside the limit. The test failed anyway, because the pressure spike during the first seconds of wall cooldown exceeded the supply pressure and stopped inflow. An equilibrium model cannot predict this transient. Source B says the same about its own equilibrium code: good agreement "with the exception of the initial wall cooldown". This is the strongest argument for the v2 transient model.
+- **Failed test 330.** The model says a 95 % fill would end at 114 kPa, well inside the limit. The test failed anyway, because the pressure spike during the first seconds of wall cooldown exceeded the supply pressure and stopped inflow. The final-pressure criterion cannot catch this. Following the equilibrium path does (see "Mid-fill pressure check" below). Source B says the same about its own equilibrium code: good agreement "with the exception of the initial wall cooldown". The size and timing of the real spike still need a rate-based model.
 
 ### Honest limits
 
@@ -138,9 +138,23 @@ What this says:
 - At low flow (G below about 40 kg/m2 s) the model is 3 to 6 times too slow even after calibration. The film-boiling heat transfer it uses scales with Re to the power 0.88, which falls too fast at low flow. Two likely reasons: the omitted inverted-annular term, which contains gravity, matters at low flow, and these three tests include high-g parts of the parabola (footnote a in the paper). **v2 should not be used below G of about 300 kg/m2 s until it is checked against clean low-flow data.**
 - The model is calibrated on LN2. LOX and LCH4 use the same correlation forms, an extrapolation. Rewet temperatures from the Weber-number correlation become large at high flow (up to 264 K for LCH4 at 0.5 kg/s), which is outside the range it was fitted on.
 
-Application (3 m, 1/2 in. 304 SS line, 400 kPa, 5 K subcooled, from 290 K, C_fb = 2.41): LOX needs 2.4 to 3.4 kg and 7 to 118 s over 0.02 to 0.5 kg/s; LCH4 needs 0.9 to 1.5 kg and 3 to 45 s. Efficiency (thermodynamic minimum / used) is 6 to 9 %, in line with the 4 to 6 % measured for the bare tube at high flow in Validation 2. Only the upper part of this flow range (G above about 300 kg/m2 s, which is above about 0.03 kg/s here) lies inside the calibrated regime.
+Application (3 m, 1/2 in. 304 SS line, 400 kPa, 5 K subcooled, from 290 K, C_fb = 2.41): LOX needs 2.4 to 3.4 kg and 7 to 118 s over 0.02 to 0.5 kg/s; LCH4 needs 0.9 to 1.5 kg and 3 to 45 s. Efficiency (thermodynamic minimum / used) is 5 to 9 %, in line with the 4 to 6 % measured for the bare tube at high flow in Validation 2. Only the upper part of this flow range (G above about 300 kg/m2 s, which is above about 0.03 kg/s here) lies inside the calibrated regime.
+
+## Mid-fill pressure check (added 22 December 2026)
+
+Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `results/path_check_loss.csv`, `figures/fig8_path_check.png`. Tests: `tests/test_path_check.py`.
+
+**What was wrong.** `no_vent_fill` judged a fill only by the pressure at the target fill level. The equilibrium pressure on the way there can be much higher. The earlier claim that 10 K of subcooling removes the need for chilldown came from this and is withdrawn.
+
+**Check against the NASA fills.** Same inputs as Validation 1, without the small heat leak. The model's peak pressure along the path is 366 kPa or less for all 32 successful fills and 647 kPa for test 330, the only failure. So the path peak separates them, but with a single failure this is a consistency check, not a calibration. The model peak also exceeds the measured final pressure by up to about 240 kPa in fills that succeeded (test 332: peak 310 kPa, final 72 kPa). Measured peak pressures and supply pressures have not been extracted, so the size of the peak is not validated.
+
+**Bias.** Web search summaries of source B and of the 4.96 m3 tank report say that the equilibrium model overshoots during the initial wall cooldown of warm fills, and that the NASA model overpredicts the initial spike. NTRS could not be reached on 22 December, so this wording was not checked against the PDFs. If right, the path criterion is pessimistic and the end criterion optimistic.
+
+**Second correction.** Losses at 0 to 2 K subcooling are mostly self-cooling of the propellant. With a wall of only 1 g, LOX still loses 6.0 % and LCH4 6.4 % at 0 K. Also, a solver error near the feasibility threshold was being reported as "infeasible" for flow-through; it is fixed, and two rows of `results/sensitivity.csv` (300 kPa limit) now have values.
 
 ## Thomas to download
+
+0. From sources A and B above (TM-106018 and TM-106293): the supply pressure of the runs, and the pressure against time figures for the warm-wall fills (tests 326, 328, 332, 334 and 330, and Fill 20). Needed to check the model's mid-fill peak.
 
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
@@ -156,4 +170,4 @@ These would strengthen Validation 1. Please download the PDFs from NTRS and drop
 
 Script: `scripts/run_sensitivity.py`. Results: `results/sensitivity.csv`, `figures/fig4_sensitivity.png`. Tests: `tests/test_sensitivity.py`.
 
-This study uses no external data and is not validated. It shows how the equilibrium model responds to its inputs. It inherits the best-case bias of the model (Validation 1: real fills ran up to 26 % above the predicted pressure), so thresholds such as "no chilldown needed at 10 K subcooling" are optimistic. Trends are the robust result. CHV losses are a staircase in the number of cycles and are not monotonic; the flow-through band is the smooth trend. No structural feedback: wall mass is held fixed when the pressure limit changes.
+This study uses no external data and is not validated. It shows how the equilibrium model responds to its inputs. It inherits the best-case bias of the model (Validation 1: real fills ran up to 26 % above the predicted pressure), and it uses the final-pressure criterion only, so its "no chilldown needed" results are not valid once the mid-fill peak is considered (see above). CHV losses are a staircase in the number of cycles and are not monotonic; the flow-through band is the smooth trend. No structural feedback: wall mass is held fixed when the pressure limit changes.

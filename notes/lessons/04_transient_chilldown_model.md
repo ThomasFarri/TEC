@@ -100,7 +100,7 @@ For a 3 m half-inch stainless line from 290 K at 400 kPa with 5 K subcooling:
 
 - LOX: 2.4 to 3.4 kg, 7 to 118 s over flows of 0.02 to 0.5 kg/s.
 - LCH4: 0.9 to 1.5 kg, 3 to 45 s.
-- Efficiency 6 to 9 %, consistent with the measured 4 to 6 % for the bare tube at high flow in lesson 3.
+- Efficiency 5 to 9 %, consistent with the measured 4 to 6 % for the bare tube at high flow in lesson 3.
 
 Two trade-offs are visible. More flow means shorter chilldown but more propellant. And methane chills the line with about a third of the mass of oxygen, because its latent heat per kilogram is about 2.4 times larger (about 510 kJ/kg against 213 kJ/kg at 1 atm). Per kilogram of methane loaded, though, the receiver tank cost is still higher (lesson 1), so the two effects pull in opposite directions.
 

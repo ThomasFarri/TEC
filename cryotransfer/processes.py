@@ -70,9 +70,40 @@ def tube_wall_mass(length: float, od: float, wall: float,
 # ---------------------------------------------------------------------------
 
 
+def fill_path(fluid: Fluid, tank: Tank, state: TankState, h_in: float,
+              m_end: float, n: int = 60) -> list[tuple[float, TankState]]:
+    """Equilibrium states along a fill, from 0 to m_end added.
+
+    The pressure is not monotonic. The first liquid boils against a warm
+    wall and pressure climbs; once the wall is cold, further liquid
+    condenses vapour and pressure falls. Geometric plus linear spacing
+    resolves the early peak.
+    """
+    if m_end <= 0:
+        raise ValueError("m_end must be > 0")
+    ms = np.unique(np.concatenate((np.geomspace(1e-4 * m_end, m_end, n),
+                                   np.linspace(0.0, m_end, n // 2)[1:])))
+    path = [(0.0, state)]
+    for m in ms:
+        try:
+            q = solve_equilibrium(fluid, tank, state.m_fluid + m,
+                                  state.U_total + m * h_in)
+        except RuntimeError as e:
+            if "below triple point" in str(e):
+                continue    # below triple pressure, so never the peak
+            raise
+        path.append((float(m), q))
+    return path
+
+
 def charge_to_pressure(fluid: Fluid, tank: Tank, state: TankState,
-                       h_in: float, p_max: float) -> tuple[TankState, float]:
+                       h_in: float, p_max: float,
+                       dm_over: float | None = None
+                       ) -> tuple[TankState, float]:
     """Add inlet fluid until equilibrium pressure reaches p_max.
+
+    dm_over: optional added mass already known to give p > p_max, used if
+    the bracket search would otherwise step past a liquid-full tank.
 
     Returns (new state, mass added). If p_max is reached with zero mass
     added, returns the input state.
@@ -92,6 +123,9 @@ def charge_to_pressure(fluid: Fluid, tank: Tank, state: TankState,
     while p_after(dm_hi) < 0:
         dm_hi *= 2
         if state.m_fluid + dm_hi > m_cap:
+            if dm_over is not None and p_after(dm_over) >= 0:
+                dm_hi = dm_over
+                break
             raise RuntimeError("Could not reach p_max: tank liquid-full")
     dm = brentq(p_after, 0.0, dm_hi, xtol=1e-7, rtol=1e-9, maxiter=200)
     s = solve_equilibrium(fluid, tank, state.m_fluid + dm,
@@ -141,12 +175,19 @@ def vent_to_pressure(fluid: Fluid, tank: Tank, state: TankState,
 
 
 def no_vent_fill(fluid: Fluid, tank: Tank, state: TankState, h_in: float,
-                 p_max: float, target_fill: float = 0.95) -> dict:
+                 p_max: float, target_fill: float = 0.95,
+                 check_path: bool = False) -> dict:
     """No-vent fill toward `target_fill` (liquid volume fraction).
 
-    The fill succeeds if the equilibrium pressure at target fill is at or
-    below p_max. If not, the fill stops at p_max and the achieved fill is
-    reported. Keys: success, fill, p_at_target, m_added, state.
+    check_path=False (end-state criterion): the fill succeeds if the
+    equilibrium pressure AT target fill is at or below p_max. The pressure
+    on the way there may be higher, so this is necessary, not sufficient.
+    check_path=True (path criterion): the equilibrium pressure must also
+    stay at or below p_max at every point during the fill.
+
+    If not successful, the fill stops at p_max and the achieved fill is
+    reported. Keys: success, fill, p_at_target, p_peak (NaN unless
+    check_path), m_added, state.
     """
     if not (0 < target_fill < 1):
         raise ValueError("target_fill must be in (0, 1)")
@@ -161,7 +202,8 @@ def no_vent_fill(fluid: Fluid, tank: Tank, state: TankState, h_in: float,
     # upper bracket: liquid-full mass at a cold temperature
     rho_l = fluid.rho_sat_liq_T(fluid.T_triple + 2)   # densest liquid
     dm_hi = max(rho_l * tank.volume - state.m_fluid, 1e-6)
-    p_at_target = np.nan
+    p_at_target = p_peak = np.nan
+    dm_t = None
     try:
         if g(dm_hi) <= 0:
             raise RuntimeError
@@ -171,13 +213,26 @@ def no_vent_fill(fluid: Fluid, tank: Tank, state: TankState, h_in: float,
     except (RuntimeError, ValueError):
         s_t = None
 
-    if s_t is not None and s_t.p <= p_max:
-        return dict(success=True, fill=target_fill, p_at_target=p_at_target,
-                    m_added=dm_t, state=s_t)
+    first_over = None
+    if s_t is not None and check_path:
+        path = fill_path(fluid, tank, state, h_in, dm_t)
+        p_peak = max(q.p for _, q in path)
+        first_over = next((m for m, q in path if q.p > p_max), None)
 
-    s, dm = charge_to_pressure(fluid, tank, state, h_in, p_max)
+    if s_t is not None and s_t.p <= p_max and first_over is None:
+        return dict(success=True, fill=target_fill, p_at_target=p_at_target,
+                    p_peak=p_peak, m_added=dm_t, state=s_t)
+
+    if first_over:
+        dm = brentq(lambda d: state_after(d).p - p_max, 0.0, first_over,
+                    xtol=1e-7)
+        s = state_after(dm)
+    else:
+        s, dm = charge_to_pressure(
+            fluid, tank, state, h_in, p_max,
+            dm_over=dm_t if s_t is not None and s_t.p > p_max else None)
     return dict(success=False, fill=s.fill_fraction(fluid, tank),
-                p_at_target=p_at_target, m_added=dm, state=s)
+                p_at_target=p_at_target, p_peak=p_peak, m_added=dm, state=s)
 
 
 # ---------------------------------------------------------------------------
@@ -201,7 +256,8 @@ class CHVResult:
 def charge_hold_vent(fluid: Fluid, tank: Tank, state0: TankState,
                      h_in: float, p_charge: float, p_vent: float,
                      p_fill_max: float, target_fill: float,
-                     max_cycles: int = 30) -> CHVResult:
+                     max_cycles: int = 30,
+                     check_path: bool = False) -> CHVResult:
     """Charge-hold-vent chilldown followed by a no-vent fill.
 
     After each cycle, check what a no-vent fill would achieve from the
@@ -215,7 +271,8 @@ def charge_hold_vent(fluid: Fluid, tank: Tank, state0: TankState,
     res = CHVResult(0, 0.0, 0.0)
     s = state0
     for k in range(max_cycles + 1):
-        fill = no_vent_fill(fluid, tank, s, h_in, p_fill_max, target_fill)
+        fill = no_vent_fill(fluid, tank, s, h_in, p_fill_max, target_fill,
+                            check_path)
         res.wall_T_history.append(s.T)
         res.vented_history.append(res.vented_mass)
         res.fill_if_stop_history.append(fill["fill"])
@@ -240,14 +297,16 @@ def charge_hold_vent(fluid: Fluid, tank: Tank, state0: TankState,
 def flow_through_then_fill(fluid: Fluid, tank: Tank, T0: float,
                            T_end: float, h_in: float, p_vent: float,
                            p_fill_max: float,
-                           target_fill: float = 0.95) -> dict:
+                           target_fill: float = 0.95,
+                           check_path: bool = False) -> dict:
     """Continuous flow-through chilldown of the tank wall to T_end, then
     a no-vent fill starting from vapour at (p_vent, T_end)."""
     from .thermo import initial_state
     chill = wall_chilldown_mass(fluid, tank.material, tank.wall_mass, T0,
                                 T_end, p_vent, h_in)
     s0 = initial_state(fluid, tank, T_end, p_vent)
-    fill = no_vent_fill(fluid, tank, s0, h_in, p_fill_max, target_fill)
+    fill = no_vent_fill(fluid, tank, s0, h_in, p_fill_max, target_fill,
+                        check_path)
     return dict(m_best=chill["m_best"], m_worst=chill["m_worst"],
                 success=fill["success"], fill=fill["fill"],
                 p_at_target=fill["p_at_target"], state=fill["state"])
@@ -255,7 +314,8 @@ def flow_through_then_fill(fluid: Fluid, tank: Tank, T0: float,
 
 def min_flow_through(fluid: Fluid, tank: Tank, T0: float, h_in: float,
                      p_vent: float, p_fill_max: float,
-                     target_fill: float = 0.95) -> dict:
+                     target_fill: float = 0.95,
+                     check_path: bool = False) -> dict:
     """Warmest wall end-temperature that still allows a successful no-vent
     fill, and the flow-through propellant to reach it. Stopping chilldown
     early saves propellant, so this is the optimum for strategy B."""
@@ -263,7 +323,8 @@ def min_flow_through(fluid: Fluid, tank: Tank, T0: float, h_in: float,
 
     def ok(T_end):
         return flow_through_then_fill(fluid, tank, T0, T_end, h_in, p_vent,
-                                      p_fill_max, target_fill)["success"]
+                                      p_fill_max, target_fill,
+                                      check_path)["success"]
 
     if not ok(T_floor):
         return dict(feasible=False)
@@ -279,6 +340,6 @@ def min_flow_through(fluid: Fluid, tank: Tank, T0: float, h_in: float,
         if hi - lo < 0.05:
             break
     r = flow_through_then_fill(fluid, tank, T0, lo, h_in, p_vent,
-                               p_fill_max, target_fill)
+                               p_fill_max, target_fill, check_path)
     return dict(feasible=True, T_end=lo, m_best=r["m_best"],
                 m_worst=r["m_worst"], p_at_target=r["p_at_target"])

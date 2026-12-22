@@ -1,5 +1,7 @@
 # Lesson 2: Validating the no-vent fill model against NASA hydrogen tests
 
+> **Corrected 22 December 2026.** Section 9 says the equilibrium model could not predict the failure of test 330. The final pressure cannot, but the pressure along the equilibrium path does show a large peak. See lesson 9.
+
 Lesson 1 built the equilibrium model. This lesson asks the question any reviewer will ask first: how do you know it is right? We answer it with 32 liquid hydrogen fills run at NASA Lewis (now Glenn) in the early 1990s, and along the way learn why one input, the inlet liquid temperature, controls almost everything.
 
 ## 1. What validation means, and what it does not

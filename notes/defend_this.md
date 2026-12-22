@@ -1,5 +1,7 @@
 # Defend this: assumptions and likely questions
 
+Corrected 22 December 2026: questions 3, 5, 6 and section C changed. Read lesson 9.
+
 For the 15-minute call with Cédric. Read the note first, then this. Each answer is short on purpose. If you cannot explain an answer in your own words, reread the matching lesson (numbers in brackets).
 
 ## A. The assumptions, one line each
@@ -25,21 +27,21 @@ It is a bound. Equilibrium gives the lowest pressure for a given mass and energy
 I do not know, and I say so. The argument is that the wall energy is about 3 % of load cooling capacity for LOX and LCH4 against 24 % for LH2, so the wall matters less and equilibrium should be closer. That is an argument, not a validation. Real validation needs LOX or LCH4 data, which I could not find in public sources. [1, 2]
 
 **3. What is the key number?**
-Receiver chilldown loss of about 0.4 % (LOX) and 1.4 % (LCH4) of the load for a 1 m3 aluminium receiver with a 40 kg wall from 290 K, at 5 K inlet subcooling. And that 10 K subcooling takes both to zero in this model. [5]
+Receiver chilldown loss of 0.4 to 1.8 % (LOX) and about 1.4 % (LCH4) of the load for a 1 m3 aluminium receiver with a 40 kg wall from 290 K. The low end checks only the final pressure, the high end also keeps the mid-fill pressure under 345 kPa. Without chilldown the LOX pressure peaks at about 840 kPa even with 10 K of subcooling. [9]
 
 **4. Why is methane three times worse per kilogram than oxygen?**
-Saturated liquid at 345 kPa is about 0.40 g/cm3 for methane against 1.07 g/cm3 for oxygen. A tank of the same volume holds 376 kg of methane and 1017 kg of oxygen, but the wall energy is about the same, so the loss per kilogram loaded is larger. [1]
+Saturated liquid at 345 kPa is about 0.40 g/cm3 for methane against 1.07 g/cm3 for oxygen. A tank of the same volume holds 376 kg of methane and 1017 kg of oxygen, but the wall energy is about the same, so the loss per kilogram loaded is larger. This ratio of three holds only for the end criterion. With the path criterion the two are similar (LOX 1.8 %, LCH4 1.4 % for CHV; about 1.1 to 1.9 % for both with flow-through). [1, 9]
 
 **5. Why is CHV loss non-monotonic?**
-Cycles are whole numbers. The loss is a staircase, and the last cycle can vent more or less. The flow-through band gives the smooth trend. [5]
+Cycles are whole numbers. The loss is a staircase, and the last cycle can vent more or less. The flow-through band gives the smooth trend. At 0 to 2 K subcooling there is also real physics: the vented mass is cooling the propellant, not the wall. [5, 9]
 
-**6. Why does 5 K subcooling matter so much?**
-It adds about 4.5 % to the cooling capacity per kg, and the system sits near a threshold because wall energy is only about 3 % of the load capacity. [5]
+**6. Does subcooling remove the need for chilldown?**
+No. About 3 K is needed for a no-vent fill to be possible at all (inlet colder than saturation at the receiver limit). More than that lowers the final pressure, but the peak comes in the first 2 to 3 % of the load, where there is too little liquid for its subcooling to matter: 875 kPa at 5 K, 842 kPa at 10 K for LOX. [9]
 
 **7. Your transient model is calibrated on one test. Why trust it?**
 Partly I do not. Calibration was F2; F1 and F12 then agree within 17 % and 9 %. At low flow (G below about 40 kg/(m2 s)) it is 3 to 6 times too slow. I restrict it to G above about 300 kg/(m2 s). It is LN2 calibrated and used on LOX and LCH4 by extrapolation. [4]
 
-**8. Why is chilldown efficiency only 4 to 9 %?**
+**8. Why is chilldown efficiency only 5 to 9 % in the model?**
 A vapour film insulates the hot wall (film boiling, Leidenfrost effect), so much of the liquid passes through unevaporated. Measured LN2 flight tests show 3 to 69 %, best with coatings or pulse flow. [3]
 
 **9. Why are line and receiver treated separately?**
@@ -63,7 +65,9 @@ It is the 50 psia limit of the NASA test tank, used as a baseline. A real receiv
 ## C. Numbers to have in your head
 
 - Wall energy to load capacity: 2.9 % LOX, 2.9 % LCH4, 24 % LH2.
-- Baseline CHV loss: LOX 4.4 kg (0.44 %), LCH4 5.2 kg (1.4 %).
+- Baseline CHV loss, end criterion: LOX 4.4 kg (0.44 %), LCH4 5.2 kg (1.4 %). Path criterion: LOX 17.9 kg (1.8 %), LCH4 5.2 kg (1.4 %).
+- Peak pressure filling from 290 K with 10 K subcooling: LOX about 840 kPa, LCH4 about 730 kPa, against a 345 kPa limit.
+- Test 330 (failed): model peak 647 kPa. All 32 successful fills: 366 kPa or less.
 - Validation 1: 32 fills, 7 % mean absolute error, 26 % worst, 12 kPa mean.
 - Validation 2: 28 tests, 3.3 to 69 % efficiency, bare tube high flow about 4 %.
 - v2: C_fb = 2.41; other high-flow tests -17 % and -9 %; unusable below about 300 kg/(m2 s).
@@ -73,4 +77,5 @@ It is the 50 psia limit of the NASA test tank, used as a baseline. A real receiv
 
 - "The model predicts X" without the error bar.
 - "Validated for LOX": it is not.
+- "Subcooling removes the need for chilldown": it does not.
 - Any statement about TEC's design, which you do not know.
