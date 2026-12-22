@@ -1,4 +1,4 @@
-PROJECT COMPLETE (2 Nov 2026). All backlog items done. Remaining work is Thomas's: review, check every number, export the note to PDF, decide whether to send.
+REOPENED 22 Dec 2026 (was complete on 2 Nov 2026): one backlog item is open, see below. Remaining work is Thomas's: review, check every number, export the note to PDF, decide whether to send.
 
 **CORRECTION, 22 Dec 2026: do not use any copy of the note or outreach drafts from before this date.** The claim that 5 to 10 K of subcooling removes the need for chilldown was wrong. See the last Log entry and lesson 9.
 
@@ -15,6 +15,7 @@ Read PROJECT_PLAN.md first. Pick the first unchecked item in the backlog, finish
 - [x] Technical note draft (2 Nov) (notes/technical_note.md, 4 to 6 pages): problem, method, validation, results, limitations, questions for TEC.
 - [x] "Defend this" sheet (2 Nov) for Thomas (notes/defend_this.md): key assumptions and likely interview questions with short answers.
 - [x] LinkedIn post draft and outreach message draft (2 Nov) (notes/outreach.md). Do NOT send anything.
+- [ ] Path criterion everywhere: redo figures 1, 2 and 4 and their CSVs (wall mass, pressure limit, start temperature, material) with check_path=True next to the end criterion, then update sections 4 and 5 of the technical note, README and VALIDATION.md. Lesson 10 if there is something new to teach. Then restore PROJECT COMPLETE.
 
 ## Theory lessons (every run)
 For every backlog item completed, write a lecture-style lesson in notes/lessons/NN_topic.md for Thomas (final-year aerospace MEng student). Teach like his lecturer: start from first principles, explain why each equation holds and what each assumption means physically, use one worked example with real numbers from this model, show what goes wrong if an assumption fails, and end with 3 to 5 self-test questions with answers hidden under a "Answers" heading. Cite textbooks or papers with links where possible. Plain prose, no long dashes.
