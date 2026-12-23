@@ -96,6 +96,32 @@ def fill_path(fluid: Fluid, tank: Tank, state: TankState, h_in: float,
     return path
 
 
+def peak_pressure_estimate(fluid: Fluid, tank: Tank, T0: float,
+                           h_in: float, n: int = 400) -> dict:
+    """Closed-form estimate of the mid-fill pressure peak, no residual gas.
+
+    While everything that enters boils, the wall heat released down to T
+    evaporates and warms a gas mass m = M_w dH_w(T) / (u_g(T) - h_in), with
+    u_g the ideal-gas internal energy. With p = m R T / V this gives
+
+        p(T) = (M_w / V) * R T dH_w(T) / (u_g(T) - h_in)
+
+    and the peak is its maximum over T. It is proportional to wall mass per
+    unit volume and does not contain the pressure limit or the fill target.
+    Ideal gas, so it reads high by the compressibility factor.
+    """
+    R = 8.314462618 / fluid.M
+    p_low = 2.0 * fluid.p_triple
+    T = np.linspace(fluid.T_sat(p_low) + 1.0, T0 - 0.5, n)
+    dHw = np.array([float(materials.enthalpy(tank.material, T0)
+                          - materials.enthalpy(tank.material, t)) for t in T])
+    ug = np.array([fluid.h_PT(p_low, t) - R * t for t in T])
+    p = tank.wall_mass / tank.volume * R * T * dHw / (ug - h_in)
+    i = int(np.argmax(p))
+    return dict(p_peak=float(p[i]), T=float(T[i]),
+                m_gas=float(p[i] * tank.volume / (R * T[i])))
+
+
 def charge_to_pressure(fluid: Fluid, tank: Tank, state: TankState,
                        h_in: float, p_max: float,
                        dm_over: float | None = None
@@ -319,6 +345,7 @@ def min_flow_through(fluid: Fluid, tank: Tank, T0: float, h_in: float,
     """Warmest wall end-temperature that still allows a successful no-vent
     fill, and the flow-through propellant to reach it. Stopping chilldown
     early saves propellant, so this is the optimum for strategy B."""
+    from .thermo import initial_state
     T_floor = fluid.T_sat(p_vent) + 0.5
 
     def ok(T_end):
@@ -328,9 +355,13 @@ def min_flow_through(fluid: Fluid, tank: Tank, T0: float, h_in: float,
 
     if not ok(T_floor):
         return dict(feasible=False)
-    if ok(T0 - 0.5):
+    s0 = initial_state(fluid, tank, T0, p_vent)
+    if no_vent_fill(fluid, tank, s0, h_in, p_fill_max, target_fill,
+                    check_path)["success"]:
         return dict(feasible=True, T_end=T0, m_best=0.0, m_worst=0.0)
     lo, hi = T_floor, T0 - 0.5          # ok(lo) True, ok(hi) False
+    if ok(hi):                          # threshold within 0.5 K of T0
+        lo, hi = hi, T0
     for _ in range(40):
         mid = 0.5 * (lo + hi)
         if ok(mid):

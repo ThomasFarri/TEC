@@ -49,74 +49,91 @@ def load_mass(f: Fluid) -> float:
 
 
 def study_fill_pressure_vs_wall_T():
-    """Fig 1: equilibrium pressure at 95 % fill vs initial wall temperature."""
-    fig, ax = plt.subplots(figsize=(6, 4))
+    """Fig 1: end and peak pressure of a 95 % fill vs initial wall T."""
+    fig, ax = plt.subplots(figsize=(6, 4.2))
     rows = []
     for name, label in FLUIDS.items():
         f = Fluid(name)
         h_in = f.inlet_enthalpy(P_SUPPLY, SUBCOOL)
         t = Tank(VOL, WALL)
         Ts = np.linspace(f.T_sat(P_VENT) + 2, T0, 30)
-        ps = []
+        end, peak = [], []
         for Tw in Ts:
             s0 = initial_state(f, t, Tw, P_VENT)
             try:
-                r = P.no_vent_fill(f, t, s0, h_in, 1e9, TARGET)
-                ps.append(r["p_at_target"] / 1e3)
+                r = P.no_vent_fill(f, t, s0, h_in, 1e9, TARGET, True)
+                end.append(r["p_at_target"] / 1e3)
+                peak.append(r["p_peak"] / 1e3)
             except (RuntimeError, ValueError):
-                ps.append(np.nan)   # target fill unreachable in model range
-            rows.append([label, round(Tw, 2), round(ps[-1], 2)])
-        ax.plot(Ts, ps, color=COLORS[name], label=label, lw=2)
-    ax.axhline(P_MAX / 1e3, color="k", ls="--", lw=1)
-    ax.text(100, P_MAX / 1e3 * 1.06, "receiver limit 345 kPa", fontsize=8)
+                end.append(np.nan)   # target unreachable in model range
+                peak.append(np.nan)
+            rows.append([label, round(Tw, 2), round(end[-1], 2),
+                         round(peak[-1], 2)])
+        ax.plot(Ts, peak, color=COLORS[name], lw=2,
+                label=f"{label}, peak during fill")
+        ax.plot(Ts, end, "--", color=COLORS[name], lw=1.2,
+                label=f"{label}, at 95 % fill")
+    ax.axhline(P_MAX / 1e3, color="k", ls=":", lw=1.2)
+    ax.text(22, P_MAX / 1e3 * 1.06, "receiver limit 345 kPa", fontsize=8)
     ax.set_yscale("log")
     ax.set_xlabel("Receiver wall temperature at start of no-vent fill [K]")
-    ax.set_ylabel("Equilibrium pressure at 95 % fill [kPa]")
+    ax.set_ylabel("Equilibrium pressure [kPa]")
     ax.set_title("No-vent fill: how cold must the tank be?")
-    ax.legend()
+    ax.legend(fontsize=7)
     fig.savefig(FIG / "fig1_nvf_pressure_vs_wall_T.png")
     plt.close(fig)
     _write("fig1_nvf_pressure_vs_wall_T.csv",
-           ["fluid", "wall_T_K", "p_at_95pct_kPa"], rows)
+           ["fluid", "wall_T_K", "p_at_95pct_kPa", "p_peak_kPa"], rows)
 
 
 def study_loss_vs_wall_mass():
     """Fig 2: chilldown propellant (% of load) vs wall mass per volume."""
     ratios = np.array([10, 20, 30, 40, 60, 80, 100, 150])
-    fig, ax = plt.subplots(figsize=(6, 4))
+    fig, axs = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     rows = []
     for name, label in FLUIDS.items():
         f = Fluid(name)
         h_in = f.inlet_enthalpy(P_SUPPLY, SUBCOOL)
         load = load_mass(f)
-        chv, ftb, ftw = [], [], []
-        for r_ in ratios:
-            t = Tank(VOL, r_ * VOL)
-            s0 = initial_state(f, t, T0, P_VENT)
-            c = P.charge_hold_vent(f, t, s0, h_in, P_MAX, P_VENT, P_MAX,
-                                   TARGET, max_cycles=40)
-            ft = P.min_flow_through(f, t, T0, h_in, P_VENT, P_MAX, TARGET)
-            chv.append(100 * c.vented_mass / load if c.reached_target
-                       else np.nan)
-            ftb.append(100 * ft["m_best"] / load if ft["feasible"] else np.nan)
-            ftw.append(100 * ft["m_worst"] / load if ft["feasible"]
-                       else np.nan)
-            rows.append([label, r_, c.cycles, round(c.vented_mass, 3),
-                         round(ft.get("m_best", np.nan), 3),
-                         round(ft.get("m_worst", np.nan), 3), round(load, 1)])
-        ax.plot(ratios, chv, "o-", color=COLORS[name], label=f"{label} CHV")
-        ax.fill_between(ratios, ftb, ftw, color=COLORS[name], alpha=0.2,
-                        label=f"{label} flow-through band")
-    ax.set_xlabel("Receiver wall mass per unit volume [kg/m$^3$]")
-    ax.set_ylabel("Chilldown propellant lost [% of loaded mass]")
-    ax.set_yscale("log")
-    ax.set_title("Receiver chilldown cost, start at 290 K, 95 % fill")
-    ax.legend(fontsize=7, ncol=2)
+        table = [[label, r_, round(load, 1)] for r_ in ratios]
+        for ax, cp in zip(axs, (False, True)):
+            chv, ftb, ftw = [], [], []
+            for r_, row in zip(ratios, table):
+                t = Tank(VOL, r_ * VOL)
+                s0 = initial_state(f, t, T0, P_VENT)
+                c = P.charge_hold_vent(f, t, s0, h_in, P_MAX, P_VENT, P_MAX,
+                                       TARGET, 40, cp)
+                ft = P.min_flow_through(f, t, T0, h_in, P_VENT, P_MAX,
+                                        TARGET, cp)
+                m_chv = c.vented_mass if c.reached_target else np.nan
+                mb, mw = ft.get("m_best", np.nan), ft.get("m_worst", np.nan)
+                chv.append(100 * m_chv / load)
+                ftb.append(100 * mb / load)
+                ftw.append(100 * mw / load)
+                row += [c.cycles, round(m_chv, 3), round(mb, 3), round(mw, 3)]
+            ax.plot(ratios, chv, "o-", color=COLORS[name],
+                    label=f"{label} CHV")
+            ax.fill_between(ratios, ftb, ftw, color=COLORS[name], alpha=0.2,
+                            label=f"{label} flow-through band")
+        rows += table
+    for ax, title in zip(axs, ("End criterion (final pressure only)",
+                               "Path criterion (whole fill under limit)")):
+        ax.set_xlabel("Receiver wall mass per unit volume [kg/m$^3$]")
+        ax.set_yscale("symlog", linthresh=1.0)
+        ax.set_yticks([0, 0.5, 1, 2, 5, 10, 20, 50, 100],
+                      ["0", "0.5", "1", "2", "5", "10", "20", "50", "100"])
+        ax.set_ylim(-0.05, 130)
+        ax.set_title(title)
+    axs[0].set_ylabel("Chilldown propellant lost [% of loaded mass]")
+    axs[0].legend(fontsize=7, ncol=2)
+    fig.suptitle("Receiver chilldown cost, start at 290 K, 95 % fill")
+    fig.tight_layout()
     fig.savefig(FIG / "fig2_loss_vs_wall_mass.png")
     plt.close(fig)
+    cols = ["chv_cycles", "chv_vented_kg", "ft_best_kg", "ft_worst_kg"]
     _write("fig2_loss_vs_wall_mass.csv",
-           ["fluid", "wall_kg_per_m3", "chv_cycles", "chv_vented_kg",
-            "ft_best_kg", "ft_worst_kg", "load_kg"], rows)
+           ["fluid", "wall_kg_per_m3", "load_kg"] + cols
+           + [f"path_{c}" for c in cols], rows)
 
 
 def study_line_chilldown():
@@ -174,7 +191,7 @@ def energy_ratio_table():
 
 def _write(fname, header, rows):
     with open(RES / fname, "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
 

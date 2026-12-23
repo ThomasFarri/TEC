@@ -49,3 +49,18 @@ def test_ss_same_thickness_is_costlier_than_same_mass():
 def test_infeasible_inlet_gives_nan_not_crash():
     r = rs.run_case("Oxygen", subcool=500.0)
     assert math.isnan(r["chv_pct"])
+
+
+def test_path_criterion_keeps_chilldown_at_higher_limit():
+    """At 450 kPa the end criterion passes, the path criterion does not."""
+    end = rs.run_case("Oxygen", p_max=450e3)
+    path = rs.run_case("Oxygen", True, p_max=450e3)
+    assert end["chv_pct"] == 0.0 and path["chv_pct"] > 0.5
+    assert path["peak_kPa"] > 450 > path["end_kPa"]
+
+
+def test_path_limits_required_wall_temperature_not_start_temperature():
+    """Wall temperature needed before filling does not depend on T0."""
+    a = rs.run_case("Oxygen", True, T0=250.0)["ft_T_end"]
+    b = rs.run_case("Oxygen", True, T0=320.0)["ft_T_end"]
+    assert a == pytest.approx(b, abs=0.2)

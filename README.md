@@ -22,7 +22,9 @@ For this baseline case, the equilibrium model gives:
 | LCH4 | 1.4 % | 1.4 % |
 | LH2 | 2.7 % | 4.6 % |
 
-Judging a fill only by its final pressure is optimistic. From a 290 K wall the first few percent of the liquid boils and the equilibrium pressure passes about 840 kPa (LOX, 10 K subcooled) against a 345 kPa limit, whatever the subcooling. Figure 8, `scripts/run_path_check.py`, lesson 9. Figures 1, 2 and 4 use the final-pressure criterion only.
+Judging a fill only by its final pressure is optimistic. From a 290 K wall the first few percent of the liquid boils and the equilibrium pressure passes about 840 kPa (LOX, 10 K subcooled) against a 345 kPa limit, whatever the subcooling. Figure 8, `scripts/run_path_check.py`, lesson 9. Figures 1, 2 and 4 show both criteria.
+
+The peak is proportional to wall mass per unit volume. From 290 K with a 345 kPa limit, the model needs no chilldown only below about 14 kg/m³ (LOX) or 16 kg/m³ (LCH4) of aluminium, 28 or 32 kg/m³ of stainless steel. Figure 9, `scripts/run_peak_scaling.py`, lesson 10.
 
 Thermodynamically, methalox transfer is forgiving. So the hard engineering problem is not the total energy budget. It is the pressure peak early in the fill, and the non-equilibrium behaviour the energy budget ignores: stratification, heat-transfer rate during fill, and venting liquid in microgravity.
 
@@ -64,7 +66,8 @@ The committed results were made with CoolProp 8.0.0. CoolProp 8.1.0 changed the 
 ## Status
 
 - v1 equilibrium model: done.
-- Validation against NASA LH2 no-vent fill and chilldown data: in progress.
-- v2 transient line chilldown with flow-boiling correlations: planned.
+- Validation against NASA LH2 no-vent fill data and LN2 line chilldown data: done (see VALIDATION.md for limits).
+- v2 transient line chilldown with flow-boiling correlations: done, high flow only.
+- Path criterion in all studies: done 23 Dec 2026.
 
 Update 2 Nov: sensitivity study (figure 4), technical note draft (notes/technical_note.md), defend-this sheet, outreach drafts (not sent) and lessons 5 to 8 added.

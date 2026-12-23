@@ -148,13 +148,14 @@ Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `re
 
 **Check against the NASA fills.** Same inputs as Validation 1, without the small heat leak. The model's peak pressure along the path is 366 kPa or less for all 32 successful fills and 647 kPa for test 330, the only failure. So the path peak separates them, but with a single failure this is a consistency check, not a calibration. The model peak also exceeds the measured final pressure by up to about 240 kPa in fills that succeeded (test 332: peak 310 kPa, final 72 kPa). Measured peak pressures and supply pressures have not been extracted, so the size of the peak is not validated.
 
-**Bias.** Web search summaries of source B and of the 4.96 m3 tank report say that the equilibrium model overshoots during the initial wall cooldown of warm fills, and that the NASA model overpredicts the initial spike. NTRS could not be reached on 22 December, so this wording was not checked against the PDFs. If right, the path criterion is pessimistic and the end criterion optimistic.
+**Bias.** Web search summaries of source B and of the 4.96 m3 tank report say that the equilibrium model overshoots during the initial wall cooldown of warm fills, and that the NASA model overpredicts the initial spike. NTRS could not be reached on 22 December, so this wording was not checked against the PDFs. On 23 December NTRS was blocked again. A second search gave the wording for TM-106018 as conservative in the early wall-cooldown transient, where the model "overpredicts the initial pressure spike", but the same summary called the fluid nitrogen, which is wrong, so it is not reliable. It also pointed to CRYOTE-2 slides (LN2) that report the same bias for a different, mass-controlled model. If right, the path criterion is pessimistic and the end criterion optimistic.
 
 **Second correction.** Losses at 0 to 2 K subcooling are mostly self-cooling of the propellant. With a wall of only 1 g, LOX still loses 6.0 % and LCH4 6.4 % at 0 K. Also, a solver error near the feasibility threshold was being reported as "infeasible" for flow-through; it is fixed, and two rows of `results/sensitivity.csv` (300 kPa limit) now have values.
 
 ## Thomas to download
 
 0. From sources A and B above (TM-106018 and TM-106293): the supply pressure of the runs, and the pressure against time figures for the warm-wall fills (tests 326, 328, 332, 334 and 330, and Fill 20). Needed to check the model's mid-fill peak.
+00. CRYOTE-2 vented chill, no-vent fill of LN2, Tesny and Hartwig: paper NTRS 20230010153 and slides NTRS 20230010017 (exact titles to confirm on NTRS). Also Ahlman, R., MS thesis, NTRS 20210018136. Found by search on 23 December, not read. Needed: wall mass, volume, start temperature, and pressure against time. These could test the peak with a fluid much closer to LOX than hydrogen is.
 
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
@@ -170,4 +171,12 @@ These would strengthen Validation 1. Please download the PDFs from NTRS and drop
 
 Script: `scripts/run_sensitivity.py`. Results: `results/sensitivity.csv`, `figures/fig4_sensitivity.png`. Tests: `tests/test_sensitivity.py`.
 
-This study uses no external data and is not validated. It shows how the equilibrium model responds to its inputs. It inherits the best-case bias of the model (Validation 1: real fills ran up to 26 % above the predicted pressure), and it uses the final-pressure criterion only, so its "no chilldown needed" results are not valid once the mid-fill peak is considered (see above). CHV losses are a staircase in the number of cycles and are not monotonic; the flow-through band is the smooth trend. No structural feedback: wall mass is held fixed when the pressure limit changes.
+This study uses no external data and is not validated. It shows how the equilibrium model responds to its inputs. It inherits the best-case bias of the model (Validation 1: real fills ran up to 26 % above the predicted pressure). Since 23 December every case is run with both criteria; columns starting `path_` in the CSV are the path criterion, and the end-criterion columns are unchanged. A "no chilldown needed" result is only meaningful in the `path_` columns. Pressure limits above the 400 kPa supply need a pump. CHV losses are a staircase in the number of cycles and are not monotonic; the flow-through band is the smooth trend. No structural feedback: wall mass is held fixed when the pressure limit changes.
+
+## Peak scaling with wall mass (model only, no test data)
+
+Script: `scripts/run_peak_scaling.py`. Results: `results/peak_scaling.csv`, `results/peak_break_even.csv`, `figures/fig9_peak_scaling.png`. Tests: `tests/test_path_check.py`.
+
+The closed-form peak estimate is checked only against this project's own equilibrium model, which is verification, not validation: within 10 % when the peak is between about 350 and 900 kPa, up to 32 % high at 120 kg/m3 of aluminium. It says nothing when the peak is not in the gas phase (light or cold walls, where pressure simply rises to its end value). The measured size of the peak is still unchecked, so the break-even wall masses (14 to 32 kg/m3) are model results. If equilibrium overpredicts the peak, real break-even walls are heavier.
+
+A small error was fixed at the same time: `min_flow_through` reported zero loss when the start temperature was within 0.5 K above the allowed wall temperature. No committed end-criterion number changed.

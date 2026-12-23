@@ -53,3 +53,31 @@ def test_flow_through_found_near_threshold():
     """Used to raise 'tank liquid-full' and be reported as infeasible."""
     f, t, s, h = setup(sub=3.0)
     assert P.min_flow_through(f, t, 290.0, h, 50e3, 345e3)["feasible"]
+
+
+@pytest.mark.parametrize("name,mat,wall", [
+    ("Oxygen", "Al6061", 20.0), ("Oxygen", "Al6061", 40.0),
+    ("Oxygen", "SS304", 40.0), ("Methane", "Al6061", 40.0)])
+def test_closed_form_peak_matches_model(name, mat, wall):
+    f, t = Fluid(name), Tank(1.0, wall, mat)
+    h = f.inlet_enthalpy(400e3, 5.0)
+    s = initial_state(f, t, 290.0, 50e3)
+    model = P.no_vent_fill(f, t, s, h, 1e9, check_path=True)["p_peak"]
+    est = P.peak_pressure_estimate(f, t, 290.0, h)["p_peak"]
+    assert est == pytest.approx(model, rel=0.10)
+
+
+def test_closed_form_peak_scales_with_wall_mass_per_volume():
+    f = Fluid("Oxygen")
+    h = f.inlet_enthalpy(400e3, 5.0)
+    a = P.peak_pressure_estimate(f, Tank(1.0, 40.0), 290.0, h)["p_peak"]
+    b = P.peak_pressure_estimate(f, Tank(2.0, 160.0), 290.0, h)["p_peak"]
+    assert b == pytest.approx(2 * a)
+
+
+def test_no_free_pass_just_above_threshold():
+    """LCH4 from 200 K peaks at 346 kPa: just fails, so loss must be > 0."""
+    f, t, s, h = setup("Methane", 5.0, T0=200.0)
+    assert not P.no_vent_fill(f, t, s, h, 345e3, check_path=True)["success"]
+    r = P.min_flow_through(f, t, 200.0, h, 50e3, 345e3, check_path=True)
+    assert r["feasible"] and r["T_end"] < 200.0 and r["m_best"] > 0

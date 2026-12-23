@@ -1,6 +1,6 @@
 # Propellant loss and time in in-orbit LOX and LCH4 transfer: an energy-budget and transient model with NASA hydrogen validation
 
-Thomas Farrugia, MEng Aerospace Engineering, University of Bristol. Draft of 2 November 2026, corrected 22 December 2026 (mid-fill pressure, sections 2, 3.1, 4, 5 and 7). Code and data: github.com/ThomasFarri/TEC (private).
+Thomas Farrugia, MEng Aerospace Engineering, University of Bristol. Draft of 2 November 2026, corrected 22 December 2026 (mid-fill pressure, sections 2, 3.1, 4, 5 and 7), sensitivities redone 23 December 2026 (sections 4 to 7). Code and data: github.com/ThomasFarri/TEC (private).
 
 Status: draft for the author's review. Every number below is reproduced by the scripts in the repository.
 
@@ -77,16 +77,29 @@ With flow-through chilldown the path criterion gives 1.1 to 1.9 % for LOX and 1.
 
 **Line chilldown (3 m line).** Thermodynamic minimum 0.2 kg (LOX) and 0.08 kg (LCH4). The transient model gives 2.4 to 3.4 kg for LOX and 0.9 to 1.5 kg for LCH4 over 0.02 to 0.5 kg/s, taking 7 to 118 s (LOX), an efficiency of 5 to 9 %. Only the upper part of that flow range is inside the calibrated regime.
 
-**Sensitivity (one at a time around the baseline).** Figure 4 and the pressure limit, start temperature and material results below use the end criterion only, and have not been repeated with the path criterion. Read them as sensitivities of the end state, not as proof that chilldown can be skipped.
+**Sensitivity (one at a time around the baseline).** Every case is run with both criteria. The path criterion is the one to design with.
 
 ![Sensitivity](../figures/fig4_sensitivity.png)
 
 - Inlet subcooling sets the end pressure but barely moves the mid-fill peak. Under the end criterion the CHV loss goes to zero by 7 K for both fluids. Under the path criterion it stays at 1.0 to 2.0 % (LOX) and 1.4 to 1.5 % (LCH4) all the way from 5 to 20 K.
-- Below about 2 to 3 K subcooling the inlet liquid is close to or above the saturation temperature at the receiver limit, and even a tank with no wall cannot be filled without venting. The losses there (5.5 % LOX and 13 % LCH4 at 0 K, 9.8 % LOX at 2 K) are mostly boil-off that cools the propellant itself, not the wall: with almost no wall mass LOX still loses 6.0 % at 0 K.
-- Receiver pressure limit: at 450 kPa both fluids meet the end criterion with no chilldown. The mid-fill peaks above are still over 450 kPa, so chilldown is still needed on the path criterion. This does not account for the heavier tank a higher rating requires.
-- Initial wall temperature: LOX meets the end criterion from 250 K or colder (but its path peak from 250 K is about 650 kPa); at 320 K the loss roughly doubles from 0.44 % to 0.84 %.
-- Material: at equal mass, stainless steel meets the end criterion without chilldown because its specific heat is half that of aluminium. At equal wall thickness it is 2.96 times heavier and the LOX loss is 1.4 % against 0.44 %. The honest answer needs structural sizing, which is outside this work.
+- Below about 2 to 3 K subcooling the inlet liquid is close to or above the saturation temperature at the receiver limit, and even a tank with no wall cannot be filled without venting. The losses there (5.5 % LOX and 13 % LCH4 at 0 K, 9.8 % LOX at 2 K) are mostly boil-off that cools the propellant itself, not the wall: with almost no wall mass LOX still loses 6.0 % at 0 K. The same happens if the receiver limit is lowered to 250 kPa or less at 5 K subcooling.
+- Receiver pressure limit: raising it from 345 to 400 kPa removes chilldown on the end criterion, but on the path criterion the flow-through loss only falls from 1.1 to 1.9 % to 1.0 to 1.7 % (LOX). At 600 kPa it is still 0.5 to 1.0 %. Limits above the 400 kPa supply pressure help only with a pump, because a pressure-fed inflow stops when the receiver reaches supply pressure.
+- Initial wall temperature: the wall must be below about 185 K (LOX) or 200 K (LCH4) before the fill, whatever temperature it starts from. LOX CHV loss is 0.8 % from 200 K, 1.3 % from 250 K, 1.8 % from 290 K and 2.4 % from 320 K. From 150 K neither fluid needs chilldown.
+- Material: at equal mass (40 kg) stainless steel needs less chilldown than aluminium, 0.5 % against 1.8 % for LOX and 0.8 % against 1.4 % for LCH4, because its specific heat is about half. At equal wall thickness it is 2.96 times heavier and the loss is 3.2 % (LOX) and 3.1 % (LCH4).
 - CHV loss is a staircase in whole cycles and not monotonic. Trends are read from the flow-through band.
+
+**Wall mass per unit volume controls the peak.** While all incoming liquid boils, the peak follows from an energy balance on the wall and the gas: p = (M_w / V) R T dH_w(T) / (u_g(T) - h_in), maximised over T. It is proportional to wall mass per unit volume and contains neither the pressure limit nor the fill target. It agrees with the model within 10 % when the peak is between about 350 and 900 kPa (900 against 874 kPa for the LOX baseline) and reads up to 32 % high at 120 kg/m3 of aluminium, where the gas is far from ideal.
+
+![Peak scaling](../figures/fig9_peak_scaling.png)
+
+| Starting at 290 K, 345 kPa limit | LOX, Al | LCH4, Al | LOX, 304 SS | LCH4, 304 SS |
+|---|---|---|---|---|
+| Heaviest wall that needs no chilldown [kg/m3] | 14 | 16 | 28 | 32 |
+| Mean membrane stress of a sphere of that mass [MPa] | 98 | 87 | 147 | 131 |
+
+The last row uses the thin-sphere relation M_w / V = 1.5 rho_w p / s. Since both the break-even mass and the membrane mass grow almost in proportion to the pressure limit, the stress hardly depends on the limit (97 against 98 MPa at 400 kPa for LOX and aluminium). A receiver could therefore avoid chilldown only if nearly all its cold mass were shell working at about 90 to 100 MPa (aluminium). The baseline wall works at 35 MPa on this measure and the two NASA test tanks weigh 30 and 55 kg/m3. Bosses, flanges, supports and minimum gauge all count as cold mass if they cool during the fill.
+
+![Loss against wall mass](../figures/fig2_loss_vs_wall_mass.png)
 
 The end state is easy to satisfy because the wall energy is only about 3 % of the load cooling capacity. The path is hard to satisfy because the wall energy is released into the first few percent of the load.
 
@@ -97,14 +110,14 @@ The end state is easy to satisfy because the wall energy is only about 3 % of th
 3. Line chilldown validation is LN2 only, one tube geometry, with assumed initial wall temperature and outlet pressure. Chilldown efficiency depends on where the mass integration starts, which the source does not state.
 4. The transient model is calibrated on one test and is wrong at low flow. Its film-boiling Reynolds number definition and the omission of the inverted-annular term are our choices, not the source's.
 5. No heat leak, no line pressure drop, no tank and line interaction, no liquid venting. Liquid carry-over in microgravity would increase losses. No stratification, no sloshing.
-6. The sensitivity study holds wall mass fixed when the pressure limit or material changes, and varies one input at a time, so interactions are not explored.
+6. The sensitivity study holds wall mass fixed when the pressure limit or material changes, and varies one input at a time, so interactions are not explored. The break-even stress in section 4 is a thin-sphere membrane estimate, not a structural design: no buckling, welds, minimum gauge or fittings.
 7. Properties at the high wall temperatures use the NIST cp fit held at its 300 K value above 300 K.
 
 ## 6. Questions for TEC
 
 These are the questions where public data run out and real knowledge would change the model.
 
-1. What receiver pressure limit and wall mass per unit volume are realistic for a methalox transfer receiver, and is the wall closer to aluminium, stainless steel or composite?
+1. What receiver pressure limit and wall mass per unit volume are realistic for a methalox transfer receiver, and is the wall closer to aluminium, stainless steel or composite? This is the most important input: above about 14 to 16 kg/m3 of aluminium, or 28 to 32 kg/m3 of stainless steel, a 290 K receiver needs chilldown in this model.
 2. How much inlet subcooling can the donor supply? The model needs at least about 3 K for a no-vent fill to be possible, and gains little chilldown loss beyond 5 K on the path criterion.
 3. What is the expected receiver temperature at the start of transfer, after a passive thermal soak? On the path criterion a receiver already below about 185 to 200 K needs no chilldown.
 4. Is liquid venting in microgravity avoided by design (settling, capillary device, vent geometry), or is it a loss term to model?
@@ -113,7 +126,7 @@ These are the questions where public data run out and real knowledge would chang
 
 ## 7. Conclusion
 
-For a 1 m3 aluminium methalox receiver the equilibrium model puts CHV chilldown loss at 0.4 to 1.8 % (LOX) and about 1.4 % (LCH4) of the load, and the line chilldown at a few kilograms. Both are small. The limiting event is the pressure peak in the first few percent of the fill, not the final pressure. Subcooling does not remove it, so a receiver at 290 K should be planned with chilldown. The model is validated on hydrogen to within 7 % mean absolute error in final pressure, with a worst case of 26 %, and these predictions should carry a margin of that order. The transient line model is only usable at high flow and has not been checked on LOX or LCH4.
+For a 1 m3 aluminium methalox receiver the equilibrium model puts CHV chilldown loss at 0.4 to 1.8 % (LOX) and about 1.4 % (LCH4) of the load, and the line chilldown at a few kilograms. Both are small. The limiting event is the pressure peak in the first few percent of the fill, not the final pressure. Subcooling does not remove it, and a higher pressure limit reduces the loss only slowly. The peak is set by wall mass per unit volume, so a 290 K receiver should be planned with chilldown unless its cold mass is below about 14 to 16 kg/m3 (aluminium). The model is validated on hydrogen to within 7 % mean absolute error in final pressure, with a worst case of 26 %, and these predictions should carry a margin of that order. The transient line model is only usable at high flow and has not been checked on LOX or LCH4.
 
 ## Sources
 

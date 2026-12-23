@@ -1,6 +1,6 @@
 # Defend this: assumptions and likely questions
 
-Corrected 22 December 2026: questions 3, 5, 6 and section C changed. Read lesson 9.
+Corrected 22 December 2026: questions 3, 5, 6 and section C changed. Updated 23 December: questions 11, 14, 15 and section C. Read lessons 9 and 10.
 
 For the 15-minute call with Cédric. Read the note first, then this. Each answer is short on purpose. If you cannot explain an answer in your own words, reread the matching lesson (numbers in brackets).
 
@@ -51,7 +51,7 @@ Different physics and different data. The line is a flow-boiling problem with a 
 The equilibrium model does not depend on gravity. The line tests were flown at 0.05 g and 0.38 g. What changes in microgravity is liquid location, venting and mixing, which this model cannot represent. [1, 3]
 
 **11. Stainless or aluminium?**
-Equal mass: stainless holds half the energy. Equal wall thickness: it is 2.96 times denser, so it holds about 50 % more. The answer needs structural sizing, which I have not done. [5]
+Equal mass: stainless holds half the energy. Equal wall thickness: it is 2.96 times denser, so it holds about 50 % more. On the path criterion LOX loses 1.8 % with 40 kg of aluminium, 0.5 % with 40 kg of steel and 3.2 % with steel of the same thickness. The answer needs structural sizing, which I have not done. [5, 10]
 
 **12. What is the biggest weakness?**
 Equilibrium plus no LOX or LCH4 validation. Followed by the transient model's low-flow failure.
@@ -60,13 +60,17 @@ Equilibrium plus no LOX or LCH4 validation. Followed by the transient model's lo
 Run the line model against LOX or LCH4 chilldown tests, add liquid carry-over in venting, and compare the final pressure against a spray-bar test with warm inlet to calibrate a non-equilibrium correction.
 
 **14. Why a pressure limit of 345 kPa?**
-It is the 50 psia limit of the NASA test tank, used as a baseline. A real receiver may differ, and the results are sensitive to it. This is one of the questions in the note.
+It is the 50 psia limit of the NASA test tank, used as a baseline. A real receiver may differ. Raising it to 400 kPa only trims the LOX flow-through loss from 1.1 to 1.9 % to 1.0 to 1.7 %, and above the 400 kPa supply it needs a pump. This is one of the questions in the note. [10]
+
+**15. When could you skip chilldown?**
+In this model, from 290 K and 345 kPa, only if the cold mass is below about 14 kg/m3 (LOX) or 16 kg/m3 (LCH4) of aluminium. The peak is proportional to wall mass per unit volume. A sphere that light works at about 90 to 100 MPa with nothing else attached. The NASA test tanks are 30 and 55 kg/m3. The model probably overstates the peak, so the real threshold may be higher. [10]
 
 ## C. Numbers to have in your head
 
 - Wall energy to load capacity: 2.9 % LOX, 2.9 % LCH4, 24 % LH2.
 - Baseline CHV loss, end criterion: LOX 4.4 kg (0.44 %), LCH4 5.2 kg (1.4 %). Path criterion: LOX 17.9 kg (1.8 %), LCH4 5.2 kg (1.4 %).
 - Peak pressure filling from 290 K with 10 K subcooling: LOX about 840 kPa, LCH4 about 730 kPa, against a 345 kPa limit.
+- Heaviest wall with no chilldown from 290 K at 345 kPa: aluminium 14 (LOX) and 16 (LCH4) kg/m3, stainless 28 and 32 kg/m3.
 - Test 330 (failed): model peak 647 kPa. All 32 successful fills: 366 kPa or less.
 - Validation 1: 32 fills, 7 % mean absolute error, 26 % worst, 12 kPa mean.
 - Validation 2: 28 tests, 3.3 to 69 % efficiency, bare tube high flow about 4 %.
