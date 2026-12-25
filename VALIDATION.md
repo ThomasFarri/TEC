@@ -164,6 +164,8 @@ Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `re
    - TM-103155 (item 2 below) is reported to reach above 90 % fill with nitrogen from an average wall temperature of nearly 300 R (about 167 K). With the wall mass, this is a second check of the path criterion.
    - TM-105273 (item 1 below) is reported to say that receiver pressure rises with inlet and initial wall temperature and falls with inlet flow rate. The first two trends agree with this model. The third cannot appear in it: an equilibrium model has no flow rate. This is a limit to state, not a validation.
 
+   - Added 25 December, from search summaries only, not read: the Tesny and Hartwig paper (item 00, NTRS 20230010153) is reported to model 8 CRYOTE-2 tests with tank pressure within 28 %, fill level within 10 % and wall temperature within 20 %. If confirmed, that is a useful benchmark for how well a more detailed model does. One of the NASA no-vent fill reports, not identified by the summary, is said to stop a fill at a tank pressure of 60 psia (about 414 kPa). Check TM-105273, TM-106018, TM-106293 and TM-103155 for this limit: it would show which measured peaks were cut off.
+
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
 1. Moran, M.E., Nyland, T.W., Driscoll, S.L., "Hydrogen No-Vent Fill Testing in a 1.2 Cubic Foot (34 Liter) Tank", NASA TM-105273, 1991, NTRS 19920004183. Needed: the Appendix B wall mass of the small receiver and the Appendix C run table (pages 39 to 40), checked by eye, because the OCR is garbled. This would add 42 small-tank runs with a very different wall-to-volume ratio.
