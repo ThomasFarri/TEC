@@ -179,6 +179,21 @@ Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `re
 
    **A hint from data already here (inference, not validation).** Test 330 stalled with 229.6 kPa in the tank. Source B says the pressure had exceeded the supply pressure, so the supply was probably near or below that value. If tests 332 and 334 used a similar supply pressure, their real peaks stayed below about 230 kPa, while this model gives 310 and 286 kPa. That would mean the model overstates the peak by at least about 25 to 35 % there. It rests on an unconfirmed supply pressure, so no result has been changed. Item 0 settles it.
 
+   - Added 28 December, from search summaries only, not read. **These are the first inputs that allow a rough check of the peak with nitrogen.**
+      - CRYOTE-2 receiver masses: titanium sphere 22.7 lbm (10.28 kg), stainless steel lid 6.35 lbm (2.88 kg), volume 0.221 m3. The search did not say which of the NASA papers gives the masses. Likely the GFSSP papers: [2020](https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-vcnvftankloading-aiaa2020.pdf) or [2023](https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-nvfwithtvstankloading-cryo2023.pdf).
+      - Runs 20180403 and 20180404 (injector with thermodynamic vent, main vent closed): supply tank at 379 kPa (55 psia), peak receiver pressure 56 and 58 psia (386 and 400 kPa). The tank was "typically" at ambient temperature at the start; the value for these two runs was not found.
+      - Still needed: start wall temperature and inlet temperature for these two runs, and how much heat the thermodynamic vent removed. NTRS 20210024691, Table 4, is reported to be the test matrix.
+      - The four transfers with this injector and Tests 2, 3 and 8 (vented chill or charge-hold-vent) are reported in the same paper, with a target wall temperature of 141 K for one of them.
+
+   **Rough estimate with those inputs (28 December, provisional, not validation).** Equilibrium model, LN2 at 379 kPa, start gas at 101 kPa, start wall 290 K (assumed), 90 % fill, inlet 77.4 to 90 K (assumed, not found):
+
+   | Wall used in the model | Model peak [kPa] | Reported peak [kPa] |
+   |---|---|---|
+   | Lid only, 2.88 kg SS304 (titanium ignored) | 224 to 394 | 386 and 400 |
+   | Sphere and lid, 13.16 kg, all treated as SS304 | 743 to 837 | 386 and 400 |
+
+   Treating titanium as stainless steel is a stand-in, because no Ti 6-4 heat capacity curve with a source is in this project. If the start temperature is right, the model peak is about twice the reported one. This points the same way as the test 330 hint above: the equilibrium peak is probably too high. It is not a clean test, for three reasons. The thermodynamic vent removes heat that the model keeps in the tank. The reported peaks sit within about 6 % of the supply pressure, and the flow is reported to stall there, so they may show the supply limit and not the natural peak. And every input is from a search summary. The main conclusion is not weakened by it: even the reported peaks are above the 345 kPa limit used in this project. No result has been changed.
+
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
 1. Moran, M.E., Nyland, T.W., Driscoll, S.L., "Hydrogen No-Vent Fill Testing in a 1.2 Cubic Foot (34 Liter) Tank", NASA TM-105273, 1991, NTRS 19920004183. Needed: the Appendix B wall mass of the small receiver and the Appendix C run table (pages 39 to 40), checked by eye, because the OCR is garbled. This would add 42 small-tank runs with a very different wall-to-volume ratio.
