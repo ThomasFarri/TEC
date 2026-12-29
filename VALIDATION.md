@@ -194,6 +194,19 @@ Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `re
 
    Treating titanium as stainless steel is a stand-in, because no Ti 6-4 heat capacity curve with a source is in this project. If the start temperature is right, the model peak is about twice the reported one. This points the same way as the test 330 hint above: the equilibrium peak is probably too high. It is not a clean test, for three reasons. The thermodynamic vent removes heat that the model keeps in the tank. The reported peaks sit within about 6 % of the supply pressure, and the flow is reported to stall there, so they may show the supply limit and not the natural peak. And every input is from a search summary. The main conclusion is not weakened by it: even the reported peaks are above the 345 kPa limit used in this project. No result has been changed.
 
+   - Added 29 December, from search summaries only, not read:
+      - TM-106293 (source B) is reported to have used transfer pressures of 20, 30 and 45 psia (138, 207 and 310 kPa) and inlet saturation pressures of about 5, 15 and 25 psia. Which test used which pressure was not found. It is also reported that only the warmest-wall run failed (238 R in one summary, 132 K in another, which agree with each other; our table has 232.3 R, or 129 K, so check the table by eye).
+      - TM-106018 (source A) is reported to say that its equilibrium model matches the tests within measurement uncertainty, except in the initial wall cooldown, where it is conservative and overpredicts the pressure spike. This repeats the wording found on 23 December, this time without the wrong fluid.
+
+   **What the transfer pressures do to the test 330 hint above (inference, not validation).** Test 330 stopped at 229.6 kPa, above its supply pressure, so its supply was 138 or 207 kPa, not 310 kPa. The hint assumed that tests 332 and 334 had a similar supply. That is not established:
+
+   | Test | Model peak [kPa] | Model peak / supply, if 207 kPa | Model peak / supply, if 310 kPa |
+   |---|---|---|---|
+   | 332 | 310 | 1.50 | 1.00 |
+   | 334 | 286 | 1.38 | 0.92 |
+
+   Both fills succeeded. If they ran at 207 kPa, the model overstates their peaks by roughly 40 to 50 % or more. If they ran at 310 kPa, they show no overstatement at all. So the hint of 27 December is weaker than it was written, and it rests entirely on the supply pressure of these two tests. That is one number per test in TM-106293. The reported statement in TM-106018 is separate support for the same direction of bias, but gives no size. No result has been changed.
+
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
 1. Moran, M.E., Nyland, T.W., Driscoll, S.L., "Hydrogen No-Vent Fill Testing in a 1.2 Cubic Foot (34 Liter) Tank", NASA TM-105273, 1991, NTRS 19920004183. Needed: the Appendix B wall mass of the small receiver and the Appendix C run table (pages 39 to 40), checked by eye, because the OCR is garbled. This would add 42 small-tank runs with a very different wall-to-volume ratio.
