@@ -207,6 +207,10 @@ Script: `scripts/run_path_check.py`. Results: `results/path_check_nasa.csv`, `re
 
    Both fills succeeded. If they ran at 207 kPa, the model overstates their peaks by roughly 40 to 50 % or more. If they ran at 310 kPa, they show no overstatement at all. So the hint of 27 December is weaker than it was written, and it rests entirely on the supply pressure of these two tests. That is one number per test in TM-106293. The reported statement in TM-106018 is separate support for the same direction of bias, but gives no size. No result has been changed.
 
+   - Added 30 December, from search results only, not read:
+      - Direct PDF links for the two CRYOTE-2 downloads: [manuscript, NTRS 20210024691](https://ntrs.nasa.gov/api/citations/20210024691/downloads/TVS%20Augmented%20Injector%20Manuscript.pdf) and [slides, NTRS 20230010017](https://ntrs.nasa.gov/api/citations/20230010017/downloads/SCW%20CRYOTE2%20Presentation_Tesny_Final.pdf). The test matrix and the initial and boundary conditions are reported to be in Tables 3 and 4 of the manuscript.
+      - The supply pressures of tests 330, 332 and 334 were searched for again and not found. They have to be read from the [TM-106293 PDF](https://ntrs.nasa.gov/api/citations/19940013013/downloads/19940013013.pdf).
+
 These would strengthen Validation 1. Please download the PDFs from NTRS and drop them in a `refs/` folder (not committed if large).
 
 1. Moran, M.E., Nyland, T.W., Driscoll, S.L., "Hydrogen No-Vent Fill Testing in a 1.2 Cubic Foot (34 Liter) Tank", NASA TM-105273, 1991, NTRS 19920004183. Needed: the Appendix B wall mass of the small receiver and the Appendix C run table (pages 39 to 40), checked by eye, because the OCR is garbled. This would add 42 small-tank runs with a very different wall-to-volume ratio.
